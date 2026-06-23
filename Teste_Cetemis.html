@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Dons Ministeriais</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #2980b9;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-light: #7f8c8d;
+            --border-color: #e0e6ed;
+            --error-color: #e74c3c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary-color);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .instructions-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .instructions-card h2 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .scale-box {
+            background-color: #eaf2f8;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .scale-box ul {
+            list-style: none;
+        }
+
+        .scale-box li {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .scale-box span {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .question-card.error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .options-group {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            flex: 1;
+            min-width: 60px;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            border-color: var(--secondary-color);
+            background-color: #f1f9ff;
+        }
+
+        .option-label input {
+            margin-bottom: 8px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        .option-label span {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 2rem;
+            margin-bottom: 3rem;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #1a5276;
+        }
+
+        /* RESULTADOS */
+        #results-container {
+            display: none;
+        }
+
+        .result-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border-top: 5px solid var(--secondary-color);
+        }
+
+        .interpretation {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #fdfefe;
+            border: 1px solid #d5dbdb;
+            border-radius: 8px;
+        }
+
+        .interpretation h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .interpretation ul {
+            list-style: none;
+        }
+
+        .interpretation li {
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .interpretation li strong {
+            color: var(--secondary-color);
+        }
+
+        .gift-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .gift-name {
+            width: 200px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .gift-bar-container {
+            flex: 1;
+            background-color: #ecf0f1;
+            height: 25px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0 15px;
+            position: relative;
+        }
+
+        .gift-bar {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        .gift-score {
+            font-weight: bold;
+            font-size: 1.1rem;
+            width: 40px;
+            text-align: right;
+        }
+
+        .top-gift {
+            background-color: #27ae60;
+        }
+
+        @media (max-width: 600px) {
+            .options-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .option-label {
+                min-width: calc(33% - 10px);
+            }
+            .gift-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .gift-bar-container {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Teste de Dons Espirituais</h1>
+        <p>Baseado no Teste de Dons Ministeriais (MAPI / SEPAL)</p>
+    </header>
+
+    <main>
+        <div id="quiz-section">
+            <div class="instructions-card">
+                <h2>Instruções</h2>
+                <p>Leia cada afirmação com bastante atenção. Responda de forma sincera, o mais próximo possível da sua experiência, avaliando: <strong>"Esta afirmação tem sido a experiência da minha vida? Tenho alegria e disposição ao fazê-lo?"</strong></p>
+                
+                <div class="scale-box">
+                    <p style="margin-bottom: 10px;">Atribua uma nota de 0 a 5 para cada afirmação:</p>
+                    <ul>
+                        <li><span>0</span> Nunca</li>
+                        <li><span>1</span> Raramente</li>
+                        <li><span>2</span> Às vezes</li>
+                        <li><span>3</span> Freqüentemente</li>
+                        <li><span>4</span> Muito</li>
+                        <li><span>5</span> Eu brilho nisso!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <form id="quiz-form">
+                <div id="questions-container"></div>
+                <button type="button" class="submit-btn" onclick="calculateResults()">Calcular Meu Resultado</button>
+            </form>
+        </div>
+
+        <div id="results-container">
+            <div class="result-card">
+                <h2 style="text-align: center; margin-bottom: 2rem; color: #2c3e50;">Seus Dons Ministeriais</h2>
+                <p style="margin-bottom: 2rem; text-align: center;">Abaixo estão os seus dons ordenados da maior para a menor pontuação. A pontuação máxima em cada dom é 25.</p>
+                
+                <div id="bars-container"></div>
+
+                <div class="interpretation">
+                    <h3>Como interpretar sua pontuação:</h3>
+                    <ul>
+                        <li><strong>0 a 05 PONTOS:</strong> Indica que você não tem esse dom; também pode indicar uma fraqueza espiritual quanto à responsabilidade cristã nessa área.</li>
+                        <li><strong>6 a 10 PONTOS:</strong> Indica que provavelmente não tem esse dom, ou o dom nunca foi muito desenvolvido.</li>
+                        <li><strong>11 a 15 PONTOS:</strong> Indica uma possibilidade de ter esse dom.</li>
+                        <li><strong>16 a 20 PONTOS:</strong> Indica que é quase certeza que tem esse dom.</li>
+                        <li><strong>21 a 25 PONTOS:</strong> Indica que você tem um chamado muito especial nessa área.</li>
+                    </ul>
+                </div>
+                
+                <button type="button" class="submit-btn" onclick="location.reload()" style="margin-top: 2rem; margin-bottom: 0; background-color: #7f8c8d;">Refazer Teste</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Lista exata de presentes ministeriais do PDF
+        const giftsNames = [
+            "1. Apóstolo", "2. Profeta", "3. Evangelista", "4. Pastor", "5. Mestre/Ensino",
+            "6. Conhecimento", "7. Sabedoria", "8. Exortação", "9. Liderança", "10. Serviço",
+            "11. Contribuir", "12. Misericórdia", "13. Discernimento Esp.", "14. Fé", "15. Profecia",
+            "16. Administração", "17. Hospitalidade", "18. Socorro/Ajuda", "19. Intercessão"
+        ];
+
+        // Lista exata das 95 perguntas do PDF
+        const questionsList = [
+            "Adapto-me bem a uma situação ou ambiente novo a fim de levantar uma nova obra ou colocar alicerces na fé dessas pessoas.",
+            "Sinto alegria em comunicar a vontade de Deus e o faço de maneira contagiante, persuasiva e clara, tendo certeza de que falo da parte de Deus.",
+            "Levo outras pessoas a uma decisão relacionada com a salvação.",
+            "Sinto grande necessidade e responsabilidade de promover o crescimento de um grupo de crentes, levando-os ao amadurecimento na vida cristã.",
+            "Tenho prazer em acertar até detalhes pequenos que ajudarão outros a entenderem melhor, ou da forma certa, verdades bíblicas.",
+            "Eu tenho o pressentimento de que alguma coisa que ninguém mencionou pode ter acontecido, e quando pergunto sobre isso, meu pressentimento é confirmado.",
+            "De várias alternativas que estão diante de mim, escolho com facilidade a que dá certo e é abençoada.",
+            "Eu consigo comunicar uma visão do possível para encorajar alguém a continuar na luta, apesar de sua derrota.",
+            "Outros irmãos ficam animados e motivados a me seguir por meio da visão que compartilho com eles dos propósitos de Deus.",
+            "Gosto de ajudar fazendo pequenos serviços na igreja.",
+            "Tenho tanta certeza de que Deus suprirá minhas necessidades, que estou constantemente dando meu dinheiro de forma sacrificial.",
+            "Tenho alegria em trabalhar com as pessoas ignoradas ou desconhecidas da maioria.",
+            "Posso dizer, com pouca margem de erro, quando uma pessoa está sendo afligida por espírito maligno.",
+            "Creio que Deus cumprirá suas promessas, apesar de circunstâncias contrárias.",
+            "Tenho um desejo especial de transmitir mensagens vindas diretamente de Deus para edificar, exortar ou confortar.",
+            "Tenho facilidade para organizar idéias, pessoas, coisas e o tempo, tendo em vista um serviço mais efetivo e produtivo para o Senhor.",
+            "Minha casa está sempre à disposição de quem precisar de uma cama ou um teto.",
+            "Tenho ajudado os líderes da igreja para que eles tenham mais tempo para as coisas realmente importantes.",
+            "Oro pelo menos uma hora por dia.",
+            "Eu tenho uma visão bíblica de como a igreja deve funcionar, que a ajuda a desenvolver-se de uma forma saudável.",
+            "Tenho muita alegria se sou solicitado a pregar (nos lares, no templo, ao ar livre etc.).",
+            "Tenho facilidade em iniciar uma conversa com uma pessoa estranha e levá-la ao conhecimento de Cristo.",
+            "Tenho prazer em ser útil na recuperação espiritual de crentes que se afastaram do Senhor ou da sua igreja.",
+            "Gosto de entender bem as questões importantes da Bíblia para expô-las a outros a fim de que entendam sem dificuldades.",
+            "Eu faço perguntas chaves que revelam informação importante para a cura, salvação ou crescimento espiritual de alguém.",
+            "As minhas sugestões às pessoas para ajudá-las em suas decisões geralmente dão certo.",
+            "Deus me dá as palavras que as pessoas indecisas, problemáticas e desencorajadas precisam.",
+            "Eu me coloco na frente de um grupo para dar-lhes direção, que é abençoada por Deus.",
+            "Fico muito à vontade quando posso ser útil em fazer certas tarefas auxiliares (arrumar cadeiras, transportar objetos, manter a ordem, cozinhar, construir ou reformar o prédio, secretariar uma reunião, controlar o aparelho de som, remeter cartas etc.).",
+            "Tenho o dom de administrar bem meu dinheiro para poder dar mais liberalmente para o serviço do Senhor.",
+            "Gosto de visitar hospitais ou lares de pessoas necessitadas e me sinto abençoado com isso.",
+            "Posso constatar a falsidade antes que ela se torne evidente.",
+            "Tenho consciência da realidade de que Deus está ativo nos assuntos do dia-a-dia de minha vida e da minha igreja.",
+            "Pessoas me dizem que eu transmito mensagens que são tão urgentes e apropriadas que só podem ter vindo diretamente de Deus.",
+            "Tenho facilidade em fazer planos de ação para que, junto com outras pessoas, possamos atingir um objetivo.",
+            "Gosto muito de ser responsável por atividades sociais da igreja.",
+            "Pessoas me dizem que por meu serviço físico as ajudei a se tornarem mais eficazes em seus ministérios.",
+            "Quando recebo um pedido de oração, oro por isso durante alguns dias, pelo menos.",
+            "Quando pastores e líderes precisam de direção ou orientação, me procuram e sentem que Deus lhes deu o que precisavam.",
+            "Acredito que a melhor maneira de levar o povo de Deus a uma vida mais dedicada é através da admoestação pela pregação pública da palavra de Deus.",
+            "Gosto de cooperar com os trabalhos evangelizantes da minha igreja, como séries de conferências, pregações ao ar livre, nas congregações, grupos pequenos evangelísticos etc.",
+            "Outros irmãos me procuram para encorajamento e orientação espiritual.",
+            "Pessoas me dizem que eu as ajudo a estudar as verdades bíblicas de forma mais significativa.",
+            "Eu identifico momentos na vida de alguém, ou fatos ignorados por outros, que acabam sendo a chave para essa pessoa crescer ou superar algum problema.",
+            "Consigo resolver problemas bem complicados de forma intuitiva.",
+            "Tenho facilidade de entender os problemas dos outros e apontar-lhes os rumos de possíveis soluções.",
+            "Eu gosto de começar novos trabalhos na igreja, mas prefiro que outra pessoa dê sequência depois de um tempo.",
+            "Já me disseram que eu pareço gostar de fazer os trabalhos simples de rotina, e que eu os faço muito bem.",
+            "Estou disposto a baixar o meu padrão de vida para poder dar mais ao trabalho do Senhor.",
+            "Falo carinhosamente e gosto de auxiliar pessoas necessitadas ou impossibilitadas de se ajudar.",
+            "Quando alguém está conversando comigo, geralmente percebo quando não está dizendo a verdade.",
+            "Já tive a experiência de crer em Deus para coisas impossíveis e vê-las acontecer.",
+            "Às vezes, eu tenho uma forte sensação de que sei exatamente o que Deus deseja dizer a alguém.",
+            "Eu gosto de trabalhar debaixo de um líder, coordenando outros para os ajudar a realizar a visão desse líder.",
+            "Quando recebo visitas em minha casa, elas se sentem muito à vontade.",
+            "Gosto de acompanhar um líder, poupando-lhe o tempo servindo-o.",
+            "Uma das minhas maneiras favoritas de passar o tempo é orando por outras pessoas.",
+            "Se Deus me chamasse, gostaria de pregar o evangelho ou alicerçar a igreja num local distante.",
+            "Tenho facilidade de falar em público.",
+            "Preocupo-me com a salvação de meus parentes, amigos, vizinhos e colegas.",
+            "Tenho prazer em alimentar espiritualmente outras pessoas, orientando-as no caminho do Senhor.",
+            "Gosto de dedicar bastante tempo a aprender novas verdades da Bíblia para poder comunicá-las aos outros.",
+            "Deus me revela fatos ou acontecimentos que ninguém me falou.",
+            "Quando uma pessoa está com problemas, a solução me vem de Deus através de um versículo da Bíblia.",
+            "Aceito sem muita dificuldade as impertinências e os erros das pessoas, crendo que uma conversa pessoal com elas é o melhor remédio.",
+            "Tenho facilidade de interpretar os ideais ou objetivos de meu grupo e de pensar em estratégias para pô-los em prática.",
+            "Prefiro estar em atividade, fazendo alguma coisa, ao invés de apenas ficar sentado ouvindo alguém falar.",
+            "Meus registros mostram que tenho dado bem mais de 10% de minha renda para o trabalho de Deus.",
+            "Sinto-me realizado quando posso fazer algo por uma pessoa doente ou em necessidade.",
+            "Geralmente sinto quando as coisas não vão dar certo.",
+            "Problemas insolúveis já foram resolvidos por eu crer firmemente que Deus os resolveria.",
+            "Tenho a sensação de que sei exatamente o que Deus quer que eu, ou outra pessoa, faça numa oportunidade específica de ministério.",
+            "Tenho a capacidade de fazer planos eficientes e eficazes para realizar os objetivos do grupo.",
+            "Já disseram que eu sou uma pessoa muito hospitaleira.",
+            "Estou contente servindo alguém pessoalmente para que seja abençoada em sua vida ou ministério, mesmo quando minha ajuda não é reconhecida.",
+            "Alguém já me disse que uma oração minha trouxe respostas tangíveis em sua vida.",
+            "Gosto de iniciar trabalhos novos fora da igreja local, como um estudo bíblico, um ponto de pregação, uma congregação ou um grupo familiar.",
+            "Quando há algum problema na igreja, acredito que pela pregação sobre o assunto ele pode ser resolvido.",
+            "A ênfase de minha mensagem ou conversas tem sido a salvação em Cristo.",
+            "Quando preciso dar orientação a um grupo de cristãos, sinto-me bem à vontade, estou \"em casa\".",
+            "Quando um líder ou pastor ensina ou prega com uma interpretação errada, fico muito irado.",
+            "Quando outros não entendem como resolver um problema, eu tenho facilidade de identificar alguma chave para a solução desse problema.",
+            "Quando leio o texto bíblico, geralmente penso nas suas lições práticas.",
+            "Quando alguma pessoa está em pecado, geralmente a minha maior preocupação é ajudá-la em vez de criticá-la.",
+            "Quando eu começo um grupo ou sou colocado na frente de um, o grupo cresce e tem resultados visíveis.",
+            "Aceito com alegria os trabalhos que me pedem, mesmo que sejam do tipo que qualquer um pode fazer.",
+            "Quando há alguma necessidade financeira ou material na igreja ou na vida de alguém, logo penso em contribuir com minhas posses para ajudar.",
+            "Quando vejo alguma pessoa doente, ou com problemas, sinto grande compaixão por ela.",
+            "Tenho facilidade em perceber, e geralmente se confirma, se uma atitude é certa ou errada.",
+            "Outros foram surpreendidos com respostas imediatas às minhas orações.",
+            "Tenho facilidade em ouvir a voz de Deus.",
+            "Tenho experimentado a alegria de ser a pessoa responsável pelo sucesso de trabalhos especiais em minha igreja.",
+            "Quero que minha casa esteja sempre disponível para os servos de Deus, para qualquer necessidade.",
+            "Tenho prazer em ser um auxiliar, realizando o serviço que melhor atenda às necessidades da pessoa que desejo ajudar.",
+            "Persisto num pedido de oração até sentir que Deus tem me respondido."
+        ];
+
+        // Renderiza as perguntas na tela
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            
+            questionsList.forEach((qText, index) => {
+                const qNum = index + 1;
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = 'card-' + qNum;
+
+                const textDiv = document.createElement('div');
+                textDiv.className = 'question-text';
+                textDiv.innerHTML = `<strong>${qNum}.</strong> ${qText}`;
+                
+                const optionsGroup = document.createElement('div');
+                optionsGroup.className = 'options-group';
+
+                for (let i = 0; i <= 5; i++) {
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'q' + qNum;
+                    input.value = i;
+                    input.onclick = () => card.classList.remove('error');
+
+                    const span = document.createElement('span');
+                    span.textContent = i;
+
+                    label.appendChild(input);
+                    label.appendChild(span);
+                    optionsGroup.appendChild(label);
+                }
+
+                card.appendChild(textDiv);
+                card.appendChild(optionsGroup);
+                container.appendChild(card);
+            });
+        }
+
+        // Lógica de cálculo seguindo a matemática do PDF
+        function calculateResults() {
+            let scores = new Array(19).fill(0);
+            let allAnswered = true;
+            let firstUnanswered = null;
+
+            // Remove erros anteriores
+            document.querySelectorAll('.question-card').forEach(c => c.classList.remove('error'));
+
+            // Validação e soma
+            for (let i = 1; i <= 95; i++) {
+                let selected = document.querySelector(`input[name="q${i}"]:checked`);
+                let card = document.getElementById('card-' + i);
+                
+                if (!selected) {
+                    allAnswered = false;
+                    card.classList.add('error');
+                    if (!firstUnanswered) firstUnanswered = card;
+                } else {
+                    let val = parseInt(selected.value);
+                    // Como a matriz no PDF é distribuída em 19 linhas:
+                    // Questão 1 -> Dom 1, Questão 20 -> Dom 1 ...
+                    let giftIndex = (i - 1) % 19;
+                    scores[giftIndex] += val;
+                }
+            }
+
+            if (!allAnswered) {
+                firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert("Por favor, responda a todas as questões antes de ver o resultado. As questões pendentes foram destacadas em vermelho.");
+                return;
+            }
+
+            // Mapeia pontuações para os nomes dos dons
+            let results = [];
+            for (let i = 0; i < 19; i++) {
+                results.push({
+                    name: giftsNames[i],
+                    score: scores[i]
+                });
+            }
+
+            // Ordena os resultados da maior pontuação para a menor
+            results.sort((a, b) => b.score - a.score);
+
+            // Exibe os resultados
+            renderBars(results);
+            
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('results-container').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        // Renderiza o gráfico de barras
+        function renderBars(results) {
+            const container = document.getElementById('bars-container');
+            container.innerHTML = '';
+
+            results.forEach((res, index) => {
+                const row = document.createElement('div');
+                row.className = 'gift-row';
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'gift-name';
+                nameDiv.textContent = res.name;
+
+                const barContainer = document.createElement('div');
+                barContainer.className = 'gift-bar-container';
+
+                const bar = document.createElement('div');
+                bar.className = 'gift-bar';
+                // As barras top 3 ganham destaque de cor
+                if(index < 3 && res.score >= 16) {
+                    bar.classList.add('top-gift');
+                }
+                
+                // Calcula a porcentagem baseada no máximo de 25
+                let percentage = (res.score / 25) * 100;
+                bar.style.width = percentage + '%';
+
+                const scoreDiv = document.createElement('div');
+                scoreDiv.className = 'gift-score';
+                scoreDiv.textContent = res.score;
+
+                barContainer.appendChild(bar);
+                row.appendChild(nameDiv);
+                row.appendChild(barContainer);
+                row.appendChild(scoreDiv);
+
+                container.appendChild(row);
+            });
+        }
+
+        // Inicializa o formulário ao carregar
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
